@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>shop271 推流直播原型</title>
+<style>
+:root{--bg:#f3f1ee;--fg:#1f1f1f;--muted:#6b6b6b;--card:#fff;--line:#e2ded8;--accent:#F26B3A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+a{color:#F26B3A;text-decoration:none}
+#overview{padding:24px 16px 48px;max-width:1400px;margin:0 auto}
+#overview h1{font-size:22px;margin:0 0 12px}
+.legend{background:#fff4e8;border:1px solid #f5d2b3;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.7;white-space:pre-wrap;margin-bottom:8px}
+#overview h2{font-size:16px;margin:28px 0 12px;color:var(--muted);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.thumb{--s:.4;display:flex;flex-direction:column;gap:6px;color:var(--fg)}
+.thumb .cap{font-size:13px;max-width:calc(var(--w)*var(--s));min-width:156px}
+.thumb .frame{display:block;width:calc(var(--w)*var(--s));height:calc(var(--h)*var(--s));overflow:hidden;border-radius:10px;border:1px solid var(--line);background:#111;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.thumb .scale{display:block;width:var(--w);height:var(--h);transform:scale(var(--s));transform-origin:0 0;pointer-events:none}
+.thumb:hover .frame{outline:2px solid var(--accent)}
+.screen{min-height:100vh;display:flex;flex-direction:column}
+.screen[hidden]{display:none}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.bar b{flex:1;min-width:0}
+.bar span{display:flex;gap:14px}
+.stage{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:16px 0;overflow:hidden}
+.device{flex-shrink:0;transform-origin:top center;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.device .toast{display:none}
+.device .toast.on{display:block}
+</style>
+</head>
+<body>
+<main id="overview">
+<h1>shop271 推流直播原型</h1>
+<div class="legend">shop271 推流直播原型（推荐方案，待用户体验负责人李政君定稿）
+
+样式照《shop2XX 私域直播V9》设计稿；V9 没画的状态（2 加载、4 失败、5 已有直播、6 未检测到推流、8 推流中断、11 等待推流、12 流量不足、13–15 横屏）是本次新增。
+
+点任一屏放大；放大后可按页面上的按钮从 1 走主流程：推流直播 → 设置弹窗 → 推流直播 → 直播中。
+
+数值都是推荐值：未推流宽限 15 分钟、断流 4 分钟关播、暂停 5 分钟关播。文案待确认。</div>
+<h2>开播前 · 主播端 App</h2><div class="row"><a class="thumb" href="#Main" style="--w:390px;--h:844px"><span class="cap">1 开播设置弹窗</span><span class="frame"><span class="scale"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #111; color: #fff">
+  <div style="position: absolute; inset: 0 0 auto 0; height: 380px; background: #4a4a4a; display: flex; align-items: center; justify-content: center; color: #bdbdbd; font-size: 14px">开播前相机预览（沿用现网）</div>
+  <div style="position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>
+    <div style="display: flex; gap: 16px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M12 3v18M4 7l6 3v6l-6 3zM20 7l-6 3v6l6 3z"/></svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg>
+    </div>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: #262626; border-radius: 16px 16px 0 0; display: flex; flex-direction: column">
+    <div style="height: 56px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 600">
+      <svg style="position: absolute; left: 16px" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      开播设置
+    </div>
+    <div style="flex: 1; overflow: hidden; display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #333"><span style="font-size: 15px">助播<span style="color: #8c8c8c">（可推送商品）</span></span><div style="width: 44px; height: 26px; border-radius: 13px; background: #555; position: relative"><div style="position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff"></div></div></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #333"><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px">私密直播</span><span style="font-size: 12px; color: #8c8c8c">打开后，仅支持自己分享直播间才可见</span></div><div style="width: 44px; height: 26px; border-radius: 13px; background: #555; position: relative"><div style="position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff"></div></div></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #333"><span style="font-size: 15px">直播回放/商品录制</span><div style="width: 44px; height: 26px; border-radius: 13px; background: #F26B3A; position: relative"><div style="position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff"></div></div></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #333"><span style="font-size: 15px">允许粉丝分享</span><div style="width: 44px; height: 26px; border-radius: 13px; background: #F26B3A; position: relative"><div style="position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff"></div></div></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #333"><span style="font-size: 15px">允许粉丝评论</span><div style="width: 44px; height: 26px; border-radius: 13px; background: #F26B3A; position: relative"><div style="position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff"></div></div></div>
+    </div>
+    <div style="padding: 10px 16px 28px; display: flex; flex-direction: column; gap: 10px">
+      <div style="text-align: center; font-size: 12px; color: #8c8c8c">开播即同意《私域直播服务协议》</div>
+      <div style="display: flex; gap: 12px">
+        <span href="#Push-Settings" style="width: 96px; height: 46px; border-radius: 10px; background: #3d3d3d; color: #fff; font-size: 16px; display: flex; align-items: center; justify-content: center">推流直播</span>
+        <div style="flex: 1; height: 46px; border-radius: 10px; background: #F26B3A; color: #fff; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">开始直播</div>
+      </div>
+    </div>
+  </div>
+</div></span></span></a><a class="thumb" href="#Push-Loading" style="--w:390px;--h:844px"><span class="cap">2 推流直播设置-加载中</span><span class="frame"><span class="scale"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #111; color: #fff">
+  <div style="position: absolute; inset: 0 0 auto 0; height: 380px; background: #4a4a4a; display: flex; align-items: center; justify-content: center; color: #bdbdbd; font-size: 14px">开播前相机预览（沿用现网）</div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 620px; background: #262626; border-radius: 16px 16px 0 0; display: flex; flex-direction: column">
+    <div style="height: 56px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 600">
+      <svg style="position: absolute; left: 16px" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      推流直播设置
+    </div>
+    <div style="padding: 8px 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 48px; border-radius: 10px; background: #333; display: flex; align-items: center; padding: 0 14px; gap: 10px"><span style="font-size: 14px; color: #bdbdbd">服务器：</span><div style="flex: 1; height: 12px; border-radius: 6px; background: #474747"></div></div>
+      <div style="height: 48px; border-radius: 10px; background: #333; display: flex; align-items: center; padding: 0 14px; gap: 10px"><span style="font-size: 14px; color: #bdbdbd">推流码：</span><div style="flex: 1; height: 12px; border-radius: 6px; background: #474747"></div></div>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 8px; padding: 24px 0; color: #9a9a9a; font-size: 13px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+        正在生成推流信息…
+      </div>
+    </div>
+    <div style="margin-top: auto; padding: 10px 16px 28px">
+      <div style="height: 46px; border-radius: 10px; background: #F26B3A; opacity: 0.4; color: #fff; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">推流直播</div>
+    </div>
+  </div>
+</div></span></span></a><a class="thumb" href="#Push-Settings" style="--w:390px;--h:844px"><span class="cap">3 推流直播设置弹窗</span><span class="frame"><span class="scale"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #111; color: #fff">
+  <div style="position: absolute; inset: 0 0 auto 0; height: 380px; background: #4a4a4a; display: flex; align-items: center; justify-content: center; color: #bdbdbd; font-size: 14px">开播前相机预览（沿用现网）</div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 660px; background: #262626; border-radius: 16px 16px 0 0; display: flex; flex-direction: column">
+    <div style="height: 56px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 600">
+      <span href="#Main" style="position: absolute; left: 12px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+      推流直播设置
+    </div>
+    <div style="padding: 4px 16px 0; display: flex; flex-direction: column; gap: 10px">
+      <div onclick="toast(this)" style="height: 48px; border-radius: 10px; background: #333; display: flex; align-items: center; padding: 0 14px; gap: 6px; cursor: pointer">
+        <span style="font-size: 14px; color: #bdbdbd; flex-shrink: 0">服务器：</span>
+        <span style="flex: 1; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">rtmp://push.example.com/wegoLive/</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bdbdbd" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+      </div>
+      <div onclick="toast(this)" style="height: 48px; border-radius: 10px; background: #333; display: flex; align-items: center; padding: 0 14px; gap: 6px; cursor: pointer">
+        <span style="font-size: 14px; color: #bdbdbd; flex-shrink: 0">推流码：</span>
+        <span style="flex: 1; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">0000000-1111?txSecret=xxxxxxxx&amp;txTime=XXXX</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bdbdbd" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+      </div>
+      <div style="font-size: 13px; color: #bdbdbd; margin-top: 6px">推流直播教程</div>
+      <div style="font-size: 12px; color: #9a9a9a; line-height: 1.6; display: flex; flex-direction: column; gap: 2px">
+        <span>1. 复制服务器、推流码，粘贴到推流软件（如 OBS）或直播设备的对应位置</span>
+        <span>2. 在推流软件里点击【开始推流】，成功后回到本页点击【推流直播】，即可正式开播，可在小程序观众端收看</span>
+      </div>
+      <div style="height: 120px; border-radius: 10px; background: #1c1c1c; border: 1px solid #3a3a3a; display: flex; align-items: center; justify-content: center; color: #8c8c8c; font-size: 13px">OBS 设置示意图（点击看大图，素材沿用 V9）</div>
+      <div style="font-size: 12px; color: #9a9a9a; line-height: 1.6">推荐参数：竖屏 1080×1920，25 帧，码率 2000–2500 kbps，视频 H.264，音频 AAC</div>
+      <div style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #F2A53A; line-height: 1.5">
+        <span>推流码等同于开播权限，请勿发给他人</span>
+        <span>开播前推流调试的画面会进入回放</span>
+      </div>
+    </div>
+    <div style="margin-top: auto; padding: 10px 16px 28px; display: flex; flex-direction: column; gap: 10px">
+      <div style="text-align: center; font-size: 12px; color: #8c8c8c">开播即同意《私域直播服务协议》</div>
+      <span href="#Live-NoStream" style="height: 46px; border-radius: 10px; background: #F26B3A; color: #fff; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">推流直播</span>
+    </div>
+  </div>
+  <div class="toast" style="position: absolute; left: 50%; top: 420px; transform: translateX(-50%); padding: 10px 18px; border-radius: 8px; background: rgba(0,0,0,0.8); font-size: 14px">复制成功</div>
+  
+</div></span></span></a><a class="thumb" href="#Push-Error" style="--w:390px;--h:844px"><span class="cap">4 获取推流信息失败</span><span class="frame"><span class="scale"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #111; color: #fff">
+  <div style="position: absolute; inset: 0 0 auto 0; height: 380px; background: #4a4a4a; display: flex; align-items: center; justify-content: center; color: #bdbdbd; font-size: 14px">开播前相机预览（沿用现网）</div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: #262626; border-radius: 16px 16px 0 0; display: flex; flex-direction: column">
+    <div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600">开播设置</div>
+    <div style="flex: 1; display: flex; flex-direction: column; padding: 0 16px; gap: 0; color: #8c8c8c; font-size: 14px">
+      <div style="padding: 14px 0; border-bottom: 1px solid #333">助播（可推送商品）</div>
+      <div style="padding: 14px 0; border-bottom: 1px solid #333">私密直播</div>
+      <div style="padding: 14px 0; border-bottom: 1px solid #333">直播回放/商品录制</div>
+      <div style="padding: 14px 0; border-bottom: 1px solid #333">允许粉丝分享</div>
+      <div style="padding: 14px 0; border-bottom: 1px solid #333">允许粉丝评论</div>
+    </div>
+    <div style="padding: 10px 16px 28px; display: flex; gap: 12px">
+      <div style="width: 96px; height: 46px; border-radius: 10px; background: #3d3d3d; font-size: 16px; display: flex; align-items: center; justify-content: center">推流直播</div>
+      <div style="flex: 1; height: 46px; border-radius: 10px; background: #F26B3A; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">开始直播</div>
+    </div>
+  </div>
+  <div style="position: absolute; left: 50%; top: 520px; transform: translateX(-50%); padding: 12px 18px; border-radius: 8px; background: rgba(0,0,0,0.85); font-size: 14px; white-space: nowrap">获取推流信息失败，请重试</div>
+</div></span></span></a><a class="thumb" href="#Push-Exists" style="--w:390px;--h:844px"><span class="cap">5 已有直播进行中</span><span class="frame"><span class="scale"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #111; color: #fff">
+  <div style="position: absolute; inset: 0 0 auto 0; height: 380px; background: #4a4a4a"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: #262626; border-radius: 16px 16px 0 0"></div>
+  <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center">
+    <div style="width: 300px; border-radius: 14px; background: #fff; color: #1a1a1a; display: flex; flex-direction: column; overflow: hidden">
+      <div style="padding: 24px 20px 18px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center">
+        <div style="font-size: 17px; font-weight: 600">当前已有一场直播在进行</div>
+        <div style="font-size: 14px; color: #666; line-height: 1.6">同一个店铺同时只能开一场直播。请先结束正在进行的直播，或回到直播间继续</div>
+      </div>
+      <div style="display: flex; border-top: 1px solid #eee; height: 50px">
+        <div style="flex: 1; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #666; border-right: 1px solid #eee">取消</div>
+        <div style="flex: 1; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #F26B3A; font-weight: 600">回到直播间</div>
+      </div>
+    </div>
+  </div>
+</div></span></span></a></div><h2>直播中 · 主播端 App（推流模式，不显示画面）</h2><div class="row"><a class="thumb" href="#Live-NoStream" style="--w:390px;--h:844px"><span class="cap">6 直播中-未检测到推流</span><span class="frame"><span class="scale"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1c1f2e; color: #fff">
+  <div style="position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="display: flex; flex-direction: column; font-size: 11px; line-height: 1.4"><span>0 在线　0 观看</span><span style="color: #bdbdbd">¥0.0 实收金额</span></div>
+    <div style="margin-left: auto; font-size: 11px; color: #bdbdbd">00:00:42</div>
+  </div>
+  <div style="position: absolute; top: 190px; left: 24px; right: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#F2A53A" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+    <div style="font-size: 17px; font-weight: 600">未检测到推流</div>
+    <div style="font-size: 13px; color: #bdbdbd; line-height: 1.6">请在推流设备上点击【开始推流】<br/>14:18 后仍未推流，将自动关闭直播</div>
+    <div style="font-size: 13px; color: #bdbdbd">如何设置推流直播？<span href="#Live-Tutorial">查看教程</span></div>
+    <span href="#Live-Pushing" style="margin-top: 8px; font-size: 12px; color: #6f7590">（演示：模拟推流成功）</span>
+  </div>
+  <div style="position: absolute; left: 12px; bottom: 76px; width: 250px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.12)">点群发提醒订阅粉丝开播 <span style="color: #F2A53A">群发</span></div>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #9a9a9a">说点什么…</div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></div>
+    <div style="width: 48px; height: 48px; border-radius: 24px; background: #F26B3A; display: flex; align-items: center; justify-content: center; font-size: 10px; text-align: center; line-height: 1.2">推送<br/>商品</div>
+  </div>
+</div></span></span></a><a class="thumb" href="#Live-Pushing" style="--w:390px;--h:844px"><span class="cap">7 直播中-推流中</span><span class="frame"><span class="scale"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1c1f2e; color: #fff">
+  <div style="position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="display: flex; flex-direction: column; font-size: 11px; line-height: 1.4"><span>32 在线　78 观看</span><span style="color: #bdbdbd">¥1,680.0 实收金额</span></div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #bdbdbd"><span style="width: 6px; height: 6px; border-radius: 3px; background: #3ecf6e"></span>00:11:16</div>
+  </div>
+  <div style="position: absolute; top: 200px; left: 24px; right: 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+    <div style="display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 12px; background: rgba(62,207,110,0.15); color: #3ecf6e; font-size: 13px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #3ecf6e"></span>推流中</div>
+    <div style="font-size: 13px; color: #bdbdbd">如何设置推流直播？<span href="#Live-Tutorial">查看教程</span></div>
+    <div style="width: 160px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; font-size: 15px">查看直播画面</div>
+  </div>
+  <div style="position: absolute; left: 12px; bottom: 76px; width: 240px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5">
+    <div style="color: #F2D17A">顾客小林 正在去买</div>
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.12)">顾客阿杰：我下单了棕色 S 3件</div>
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.12)">顾客小王：拿一手</div>
+  </div>
+  <div style="position: absolute; right: 12px; bottom: 76px; width: 104px; border-radius: 10px; background: #fff; color: #1a1a1a; overflow: hidden; display: flex; flex-direction: column">
+    <div style="height: 100px; background: #d9d4cc; position: relative"><span style="position: absolute; left: 6px; top: 6px; font-size: 10px; padding: 2px 6px; border-radius: 8px; background: rgba(0,0,0,0.6); color: #fff">推送中</span></div>
+    <div style="padding: 6px; font-size: 11px; display: flex; flex-direction: column; gap: 2px"><span>示例商品 白衬衫</span><span style="color: #F26B3A">¥208</span></div>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #9a9a9a">说点什么…</div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></div>
+    <span href="#Live-Paused" style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>
+    <div style="width: 48px; height: 48px; border-radius: 24px; background: #F26B3A; display: flex; align-items: center; justify-content: center; font-size: 10px; text-align: center; line-height: 1.2">推送<br/>商品</div>
+  </div>
+</div></span></span></a><a class="thumb" href="#Live-Break" style="--w:390px;--h:844px"><span class="cap">8 直播中-推流中断</span><span class="frame"><span class="scale"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1c1f2e; color: #fff">
+  <div style="position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="display: flex; flex-direction: column; font-size: 11px; line-height: 1.4"><span>32 在线　78 观看</span><span style="color: #bdbdbd">¥1,680.0 实收金额</span></div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #bdbdbd"><span style="width: 6px; height: 6px; border-radius: 3px; background: #e5484d"></span>00:24:05</div>
+  </div>
+  <div style="position: absolute; top: 190px; left: 24px; right: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+    <div style="display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 12px; background: rgba(229,72,77,0.15); color: #ff6b70; font-size: 13px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #e5484d"></span>推流已中断</div>
+    <div style="font-size: 30px; font-weight: 600; letter-spacing: 1px">03:12</div>
+    <div style="font-size: 13px; color: #bdbdbd; line-height: 1.6">观众端已显示暂停画面<br/>倒计时内恢复推流，直播会自动继续；超时将自动关闭直播</div>
+    <div style="font-size: 13px; color: #bdbdbd">请检查推流设备和网络　<span href="#Live-Tutorial">查看教程</span></div>
+  </div>
+  <div style="position: absolute; left: 12px; bottom: 76px; width: 240px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.12)">顾客小王：怎么卡住了</div>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #9a9a9a">说点什么…</div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></div>
+    <div style="width: 48px; height: 48px; border-radius: 24px; background: #F26B3A; display: flex; align-items: center; justify-content: center; font-size: 10px; text-align: center; line-height: 1.2">推送<br/>商品</div>
+  </div>
+</div></span></span></a><a class="thumb" href="#Live-Tutorial" style="--w:390px;--h:844px"><span class="cap">9 推流直播教程弹窗（直播中）</span><span class="frame"><span class="scale"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1c1f2e; color: #fff">
+  <div style="position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; opacity: 0.5">
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="font-size: 11px">32 在线　78 观看</div>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 600px; background: #262626; border-radius: 16px 16px 0 0; display: flex; flex-direction: column">
+    <div style="height: 56px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 600">
+      <span href="#Live-Pushing" style="position: absolute; left: 12px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+      推流直播教程
+    </div>
+    <div style="padding: 4px 16px 28px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 48px; border-radius: 10px; background: #333; display: flex; align-items: center; padding: 0 14px; gap: 6px">
+        <span style="font-size: 14px; color: #bdbdbd; flex-shrink: 0">服务器：</span>
+        <span style="flex: 1; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">rtmp://push.example.com/wegoLive/</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bdbdbd" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+      </div>
+      <div style="height: 48px; border-radius: 10px; background: #333; display: flex; align-items: center; padding: 0 14px; gap: 6px">
+        <span style="font-size: 14px; color: #bdbdbd; flex-shrink: 0">推流码：</span>
+        <span style="flex: 1; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">0000000-1111?txSecret=xxxxxxxx&amp;txTime=XXXX</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bdbdbd" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+      </div>
+      <div style="font-size: 12px; color: #9a9a9a; line-height: 1.6; display: flex; flex-direction: column; gap: 2px">
+        <span>1. 复制服务器、推流码，粘贴到推流软件（如 OBS）或直播设备的对应位置</span>
+        <span>2. 在推流软件里点击【开始推流】</span>
+      </div>
+      <div style="height: 150px; border-radius: 10px; background: #1c1c1c; border: 1px solid #3a3a3a; display: flex; align-items: center; justify-content: center; color: #8c8c8c; font-size: 13px">OBS 设置示意图（点击看大图）</div>
+      <div style="font-size: 12px; color: #9a9a9a; line-height: 1.6">推荐参数：竖屏 1080×1920，25 帧，码率 2000–2500 kbps，视频 H.264，音频 AAC</div>
+      <div style="font-size: 12px; color: #F2A53A">推流码等同于开播权限，请勿发给他人</div>
+      <div style="font-size: 12px; color: #6f7590; text-align: center; margin-top: 4px">直播中打开：不显示「推流直播」按钮</div>
+    </div>
+  </div>
+</div></span></span></a><a class="thumb" href="#Live-Paused" style="--w:390px;--h:844px"><span class="cap">10 暂停直播</span><span class="frame"><span class="scale"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1c1f2e; color: #fff">
+  <div style="position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="display: flex; flex-direction: column; font-size: 11px; line-height: 1.4"><span>32 在线　78 观看</span><span style="color: #bdbdbd">¥1,680.0 实收金额</span></div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #bdbdbd"><span style="width: 6px; height: 6px; border-radius: 3px; background: #9a9a9a"></span>00:31:40</div>
+  </div>
+  <div style="position: absolute; top: 200px; left: 24px; right: 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+    <div style="font-size: 15px">您已暂停直播，观众无法看到画面</div>
+    <div style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 40px; font-weight: 600">05:00</span><span style="font-size: 11px; color: #bdbdbd; line-height: 1.3">后将自动<br/>关闭直播</span></div>
+    <span href="#Live-Waiting" style="width: 180px; height: 48px; border-radius: 24px; background: rgba(255,255,255,0.16); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px">继续直播</span>
+    <div style="font-size: 12px; color: #6f7590; line-height: 1.6">暂停时服务端会中断推流，暂停期间的画面不进回放</div>
+  </div>
+  <div style="position: absolute; left: 12px; bottom: 76px; width: 240px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.12)">顾客阿杰：我下单了棕色 S 3件</div>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #9a9a9a">说点什么…</div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></div>
+    <div style="width: 48px; height: 48px; border-radius: 24px; background: #F26B3A; display: flex; align-items: center; justify-content: center; font-size: 10px; text-align: center; line-height: 1.2">推送<br/>商品</div>
+  </div>
+</div></span></span></a><a class="thumb" href="#Live-Waiting" style="--w:390px;--h:844px"><span class="cap">11 继续直播-等待推流</span><span class="frame"><span class="scale"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1c1f2e; color: #fff">
+  <div style="position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="display: flex; flex-direction: column; font-size: 11px; line-height: 1.4"><span>32 在线　78 观看</span><span style="color: #bdbdbd">¥1,680.0 实收金额</span></div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #bdbdbd"><span style="width: 6px; height: 6px; border-radius: 3px; background: #F2A53A"></span>00:33:02</div>
+  </div>
+  <div style="position: absolute; top: 200px; left: 24px; right: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#F2A53A" stroke-width="2"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+    <div style="font-size: 17px; font-weight: 600">等待推流…</div>
+    <div style="font-size: 13px; color: #bdbdbd; line-height: 1.6">已恢复推流权限。推流设备会自动重连；<br/>如果没有自动重连，请在推流软件里点击【开始推流】</div>
+    <div style="font-size: 13px; color: #bdbdbd">03:40 后仍未推流，将自动关闭直播</div>
+    <span href="#Live-Pushing" style="font-size: 12px; color: #6f7590">（演示：模拟推流恢复）</span>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #9a9a9a">说点什么…</div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></div>
+    <div style="width: 48px; height: 48px; border-radius: 24px; background: #F26B3A; display: flex; align-items: center; justify-content: center; font-size: 10px; text-align: center; line-height: 1.2">推送<br/>商品</div>
+  </div>
+</div></span></span></a><a class="thumb" href="#Live-NoFlow" style="--w:390px;--h:844px"><span class="cap">12 流量不足</span><span class="frame"><span class="scale"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1c1f2e; color: #fff">
+  <div style="position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; opacity: 0.5">
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="font-size: 11px">32 在线　78 观看</div>
+  </div>
+  <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center">
+    <div style="width: 300px; border-radius: 14px; background: #fff; color: #1a1a1a; display: flex; flex-direction: column; overflow: hidden">
+      <div style="padding: 24px 20px 18px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center">
+        <div style="font-size: 17px; font-weight: 600">直播流量已用完</div>
+        <div style="font-size: 14px; color: #666; line-height: 1.6">推流已中断，观众暂时看不到画面。购买流量包后，直播将结束，请重新开播</div>
+      </div>
+      <div style="display: flex; border-top: 1px solid #eee; height: 50px">
+        <div style="flex: 1; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #666; border-right: 1px solid #eee">知道了</div>
+        <div style="flex: 1; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #F26B3A; font-weight: 600">购买流量</div>
+      </div>
+    </div>
+  </div>
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 24px; font-size: 12px; color: #9a9a9a; text-align: center; line-height: 1.6">流量不足后是直接关播，还是充值后可继续推流（D12）待定；此稿按推荐“直接关播 + 禁推”写文案</div>
+</div></span></span></a></div><h2>观众端 · 小程序横屏推流</h2><div class="row"><a class="thumb" href="#Viewer-A" style="--w:390px;--h:844px"><span class="cap">13 观众端横屏-方案a（推荐）</span><span class="frame"><span class="scale"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #141414; color: #fff">
+  <div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="display: flex; flex-direction: column; font-size: 11px; line-height: 1.4"><span>示例店铺</span><span style="color: #bdbdbd">78 观看</span></div>
+    <div style="margin-left: 6px; padding: 4px 10px; border-radius: 12px; background: #F26B3A; font-size: 12px">关注</div>
+    <div style="margin-left: auto; width: 80px; height: 30px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.3)"></div>
+  </div>
+  <div style="position: absolute; top: 96px; left: 0; width: 390px; height: 219px; background: #3d4a3f; display: flex; align-items: center; justify-content: center; color: #c9d4ca; font-size: 14px">横屏推流画面（16:9 完整显示）
+    <span href="#Viewer-A-Full" style="position: absolute; right: 10px; bottom: 10px; height: 30px; padding: 0 12px; border-radius: 15px; background: rgba(0,0,0,0.5); color: #fff; font-size: 12px; display: flex; align-items: center; gap: 4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>全屏</span>
+  </div>
+  <div style="position: absolute; top: 335px; left: 12px; right: 12px; display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 10px; background: #222">
+    <div style="width: 60px; height: 60px; border-radius: 6px; background: #d9d4cc; flex-shrink: 0"></div>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 13px"><span>示例商品 白衬衫</span><span style="color: #F26B3A">¥208</span></div>
+    <div style="padding: 8px 14px; border-radius: 16px; background: #F26B3A; font-size: 13px">拿一手</div>
+  </div>
+  <div style="position: absolute; top: 425px; left: 12px; right: 12px; bottom: 76px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; font-size: 13px; line-height: 1.5">
+    <div style="color: #F2D17A">顾客小林 正在去买</div>
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.1)">顾客阿杰：我下单了棕色 S 3件</div>
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.1)">顾客小王：拿一手</div>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.1); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #9a9a9a">说点什么…</div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></div>
+  </div>
+</div></span></span></a><a class="thumb" href="#Viewer-A-Full" style="--w:844px;--h:390px"><span class="cap">14 方案a-全屏横屏</span><span class="frame"><span class="scale"><div style="width: 844px; height: 390px; position: relative; overflow: hidden; background: #3d4a3f; color: #fff">
+  <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #c9d4ca; font-size: 16px">横屏推流画面（全屏铺满）</div>
+  <div style="position: absolute; top: 16px; left: 24px; right: 24px; display: flex; align-items: center; gap: 10px">
+    <span href="#Viewer-A" style="width: 36px; height: 36px; border-radius: 18px; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></span>
+    <div style="font-size: 13px; text-shadow: 0 1px 2px rgba(0,0,0,0.5)">示例店铺 · 78 观看</div>
+  </div>
+  <div style="position: absolute; left: 24px; bottom: 20px; width: 300px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+    <div style="align-self: flex-start; padding: 5px 10px; border-radius: 12px; background: rgba(0,0,0,0.35)">顾客阿杰：我下单了棕色 S 3件</div>
+    <div style="align-self: flex-start; padding: 5px 10px; border-radius: 12px; background: rgba(0,0,0,0.35)">顾客小王：拿一手</div>
+  </div>
+  <div style="position: absolute; right: 24px; bottom: 20px; display: flex; gap: 10px">
+    <div style="width: 44px; height: 44px; border-radius: 22px; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></div>
+    <span href="#Viewer-A" style="height: 44px; padding: 0 16px; border-radius: 22px; background: rgba(0,0,0,0.4); color: #fff; display: flex; align-items: center; font-size: 13px">退出全屏</span>
+  </div>
+</div></span></span></a><a class="thumb" href="#Viewer-B" style="--w:390px;--h:844px"><span class="cap">15 观众端横屏-方案b</span><span class="frame"><span class="scale"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #000; color: #fff">
+  <div style="position: absolute; top: 312px; left: 0; width: 390px; height: 219px; background: #3d4a3f; display: flex; align-items: center; justify-content: center; color: #c9d4ca; font-size: 14px">横屏推流画面（居中完整显示，上下黑边）</div>
+  <div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="display: flex; flex-direction: column; font-size: 11px; line-height: 1.4"><span>示例店铺</span><span style="color: #bdbdbd">78 观看</span></div>
+    <div style="margin-left: auto; width: 80px; height: 30px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.3)"></div>
+  </div>
+  <div style="position: absolute; left: 12px; bottom: 76px; width: 240px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5">
+    <div style="color: #F2D17A">顾客小林 正在去买</div>
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.12)">顾客阿杰：我下单了棕色 S 3件</div>
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.12)">顾客小王：拿一手</div>
+  </div>
+  <div style="position: absolute; right: 12px; bottom: 76px; width: 104px; border-radius: 10px; background: #fff; color: #1a1a1a; overflow: hidden; display: flex; flex-direction: column">
+    <div style="height: 100px; background: #d9d4cc"></div>
+    <div style="padding: 6px; font-size: 11px; display: flex; flex-direction: column; gap: 2px"><span>示例商品 白衬衫</span><span style="color: #F26B3A">¥208</span></div>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #9a9a9a">说点什么…</div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></div>
+  </div>
+  <div style="position: absolute; top: 560px; left: 16px; right: 16px; font-size: 12px; color: #6f7590; text-align: center">改动最小：只改播放器显示方式；画面只占屏幕约四分之一，弹幕和商品卡片压在黑边上</div>
+</div></span></span></a></div>
+</main>
+<section class="screen" id="v-Main" data-w="390" data-h="844" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>1 开播设置弹窗</b><span><a href=#Push-Loading>下一屏</a></span></div><div class="stage"><div class="device" style="width:390px;height:844px"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #111; color: #fff">
+  <div style="position: absolute; inset: 0 0 auto 0; height: 380px; background: #4a4a4a; display: flex; align-items: center; justify-content: center; color: #bdbdbd; font-size: 14px">开播前相机预览（沿用现网）</div>
+  <div style="position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>
+    <div style="display: flex; gap: 16px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M12 3v18M4 7l6 3v6l-6 3zM20 7l-6 3v6l6 3z"/></svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg>
+    </div>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: #262626; border-radius: 16px 16px 0 0; display: flex; flex-direction: column">
+    <div style="height: 56px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 600">
+      <svg style="position: absolute; left: 16px" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      开播设置
+    </div>
+    <div style="flex: 1; overflow: hidden; display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #333"><span style="font-size: 15px">助播<span style="color: #8c8c8c">（可推送商品）</span></span><div style="width: 44px; height: 26px; border-radius: 13px; background: #555; position: relative"><div style="position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff"></div></div></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #333"><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px">私密直播</span><span style="font-size: 12px; color: #8c8c8c">打开后，仅支持自己分享直播间才可见</span></div><div style="width: 44px; height: 26px; border-radius: 13px; background: #555; position: relative"><div style="position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff"></div></div></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #333"><span style="font-size: 15px">直播回放/商品录制</span><div style="width: 44px; height: 26px; border-radius: 13px; background: #F26B3A; position: relative"><div style="position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff"></div></div></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #333"><span style="font-size: 15px">允许粉丝分享</span><div style="width: 44px; height: 26px; border-radius: 13px; background: #F26B3A; position: relative"><div style="position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff"></div></div></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #333"><span style="font-size: 15px">允许粉丝评论</span><div style="width: 44px; height: 26px; border-radius: 13px; background: #F26B3A; position: relative"><div style="position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff"></div></div></div>
+    </div>
+    <div style="padding: 10px 16px 28px; display: flex; flex-direction: column; gap: 10px">
+      <div style="text-align: center; font-size: 12px; color: #8c8c8c">开播即同意《私域直播服务协议》</div>
+      <div style="display: flex; gap: 12px">
+        <a href="#Push-Settings" style="width: 96px; height: 46px; border-radius: 10px; background: #3d3d3d; color: #fff; font-size: 16px; display: flex; align-items: center; justify-content: center">推流直播</a>
+        <div style="flex: 1; height: 46px; border-radius: 10px; background: #F26B3A; color: #fff; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">开始直播</div>
+      </div>
+    </div>
+  </div>
+</div></div></div></section><section class="screen" id="v-Push-Loading" data-w="390" data-h="844" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>2 推流直播设置-加载中</b><span><a href=#Main>上一屏</a><a href=#Push-Settings>下一屏</a></span></div><div class="stage"><div class="device" style="width:390px;height:844px"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #111; color: #fff">
+  <div style="position: absolute; inset: 0 0 auto 0; height: 380px; background: #4a4a4a; display: flex; align-items: center; justify-content: center; color: #bdbdbd; font-size: 14px">开播前相机预览（沿用现网）</div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 620px; background: #262626; border-radius: 16px 16px 0 0; display: flex; flex-direction: column">
+    <div style="height: 56px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 600">
+      <svg style="position: absolute; left: 16px" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      推流直播设置
+    </div>
+    <div style="padding: 8px 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 48px; border-radius: 10px; background: #333; display: flex; align-items: center; padding: 0 14px; gap: 10px"><span style="font-size: 14px; color: #bdbdbd">服务器：</span><div style="flex: 1; height: 12px; border-radius: 6px; background: #474747"></div></div>
+      <div style="height: 48px; border-radius: 10px; background: #333; display: flex; align-items: center; padding: 0 14px; gap: 10px"><span style="font-size: 14px; color: #bdbdbd">推流码：</span><div style="flex: 1; height: 12px; border-radius: 6px; background: #474747"></div></div>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 8px; padding: 24px 0; color: #9a9a9a; font-size: 13px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+        正在生成推流信息…
+      </div>
+    </div>
+    <div style="margin-top: auto; padding: 10px 16px 28px">
+      <div style="height: 46px; border-radius: 10px; background: #F26B3A; opacity: 0.4; color: #fff; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">推流直播</div>
+    </div>
+  </div>
+</div></div></div></section><section class="screen" id="v-Push-Settings" data-w="390" data-h="844" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>3 推流直播设置弹窗</b><span><a href=#Push-Loading>上一屏</a><a href=#Push-Error>下一屏</a></span></div><div class="stage"><div class="device" style="width:390px;height:844px"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #111; color: #fff">
+  <div style="position: absolute; inset: 0 0 auto 0; height: 380px; background: #4a4a4a; display: flex; align-items: center; justify-content: center; color: #bdbdbd; font-size: 14px">开播前相机预览（沿用现网）</div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 660px; background: #262626; border-radius: 16px 16px 0 0; display: flex; flex-direction: column">
+    <div style="height: 56px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 600">
+      <a href="#Main" style="position: absolute; left: 12px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+      推流直播设置
+    </div>
+    <div style="padding: 4px 16px 0; display: flex; flex-direction: column; gap: 10px">
+      <div onclick="toast(this)" style="height: 48px; border-radius: 10px; background: #333; display: flex; align-items: center; padding: 0 14px; gap: 6px; cursor: pointer">
+        <span style="font-size: 14px; color: #bdbdbd; flex-shrink: 0">服务器：</span>
+        <span style="flex: 1; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">rtmp://push.example.com/wegoLive/</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bdbdbd" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+      </div>
+      <div onclick="toast(this)" style="height: 48px; border-radius: 10px; background: #333; display: flex; align-items: center; padding: 0 14px; gap: 6px; cursor: pointer">
+        <span style="font-size: 14px; color: #bdbdbd; flex-shrink: 0">推流码：</span>
+        <span style="flex: 1; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">0000000-1111?txSecret=xxxxxxxx&amp;txTime=XXXX</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bdbdbd" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+      </div>
+      <div style="font-size: 13px; color: #bdbdbd; margin-top: 6px">推流直播教程</div>
+      <div style="font-size: 12px; color: #9a9a9a; line-height: 1.6; display: flex; flex-direction: column; gap: 2px">
+        <span>1. 复制服务器、推流码，粘贴到推流软件（如 OBS）或直播设备的对应位置</span>
+        <span>2. 在推流软件里点击【开始推流】，成功后回到本页点击【推流直播】，即可正式开播，可在小程序观众端收看</span>
+      </div>
+      <div style="height: 120px; border-radius: 10px; background: #1c1c1c; border: 1px solid #3a3a3a; display: flex; align-items: center; justify-content: center; color: #8c8c8c; font-size: 13px">OBS 设置示意图（点击看大图，素材沿用 V9）</div>
+      <div style="font-size: 12px; color: #9a9a9a; line-height: 1.6">推荐参数：竖屏 1080×1920，25 帧，码率 2000–2500 kbps，视频 H.264，音频 AAC</div>
+      <div style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #F2A53A; line-height: 1.5">
+        <span>推流码等同于开播权限，请勿发给他人</span>
+        <span>开播前推流调试的画面会进入回放</span>
+      </div>
+    </div>
+    <div style="margin-top: auto; padding: 10px 16px 28px; display: flex; flex-direction: column; gap: 10px">
+      <div style="text-align: center; font-size: 12px; color: #8c8c8c">开播即同意《私域直播服务协议》</div>
+      <a href="#Live-NoStream" style="height: 46px; border-radius: 10px; background: #F26B3A; color: #fff; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">推流直播</a>
+    </div>
+  </div>
+  <div class="toast" style="position: absolute; left: 50%; top: 420px; transform: translateX(-50%); padding: 10px 18px; border-radius: 8px; background: rgba(0,0,0,0.8); font-size: 14px">复制成功</div>
+  
+</div></div></div></section><section class="screen" id="v-Push-Error" data-w="390" data-h="844" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>4 获取推流信息失败</b><span><a href=#Push-Settings>上一屏</a><a href=#Push-Exists>下一屏</a></span></div><div class="stage"><div class="device" style="width:390px;height:844px"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #111; color: #fff">
+  <div style="position: absolute; inset: 0 0 auto 0; height: 380px; background: #4a4a4a; display: flex; align-items: center; justify-content: center; color: #bdbdbd; font-size: 14px">开播前相机预览（沿用现网）</div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: #262626; border-radius: 16px 16px 0 0; display: flex; flex-direction: column">
+    <div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600">开播设置</div>
+    <div style="flex: 1; display: flex; flex-direction: column; padding: 0 16px; gap: 0; color: #8c8c8c; font-size: 14px">
+      <div style="padding: 14px 0; border-bottom: 1px solid #333">助播（可推送商品）</div>
+      <div style="padding: 14px 0; border-bottom: 1px solid #333">私密直播</div>
+      <div style="padding: 14px 0; border-bottom: 1px solid #333">直播回放/商品录制</div>
+      <div style="padding: 14px 0; border-bottom: 1px solid #333">允许粉丝分享</div>
+      <div style="padding: 14px 0; border-bottom: 1px solid #333">允许粉丝评论</div>
+    </div>
+    <div style="padding: 10px 16px 28px; display: flex; gap: 12px">
+      <div style="width: 96px; height: 46px; border-radius: 10px; background: #3d3d3d; font-size: 16px; display: flex; align-items: center; justify-content: center">推流直播</div>
+      <div style="flex: 1; height: 46px; border-radius: 10px; background: #F26B3A; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">开始直播</div>
+    </div>
+  </div>
+  <div style="position: absolute; left: 50%; top: 520px; transform: translateX(-50%); padding: 12px 18px; border-radius: 8px; background: rgba(0,0,0,0.85); font-size: 14px; white-space: nowrap">获取推流信息失败，请重试</div>
+</div></div></div></section><section class="screen" id="v-Push-Exists" data-w="390" data-h="844" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>5 已有直播进行中</b><span><a href=#Push-Error>上一屏</a><a href=#Live-NoStream>下一屏</a></span></div><div class="stage"><div class="device" style="width:390px;height:844px"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #111; color: #fff">
+  <div style="position: absolute; inset: 0 0 auto 0; height: 380px; background: #4a4a4a"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: #262626; border-radius: 16px 16px 0 0"></div>
+  <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center">
+    <div style="width: 300px; border-radius: 14px; background: #fff; color: #1a1a1a; display: flex; flex-direction: column; overflow: hidden">
+      <div style="padding: 24px 20px 18px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center">
+        <div style="font-size: 17px; font-weight: 600">当前已有一场直播在进行</div>
+        <div style="font-size: 14px; color: #666; line-height: 1.6">同一个店铺同时只能开一场直播。请先结束正在进行的直播，或回到直播间继续</div>
+      </div>
+      <div style="display: flex; border-top: 1px solid #eee; height: 50px">
+        <div style="flex: 1; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #666; border-right: 1px solid #eee">取消</div>
+        <div style="flex: 1; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #F26B3A; font-weight: 600">回到直播间</div>
+      </div>
+    </div>
+  </div>
+</div></div></div></section><section class="screen" id="v-Live-NoStream" data-w="390" data-h="844" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>6 直播中-未检测到推流</b><span><a href=#Push-Exists>上一屏</a><a href=#Live-Pushing>下一屏</a></span></div><div class="stage"><div class="device" style="width:390px;height:844px"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1c1f2e; color: #fff">
+  <div style="position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="display: flex; flex-direction: column; font-size: 11px; line-height: 1.4"><span>0 在线　0 观看</span><span style="color: #bdbdbd">¥0.0 实收金额</span></div>
+    <div style="margin-left: auto; font-size: 11px; color: #bdbdbd">00:00:42</div>
+  </div>
+  <div style="position: absolute; top: 190px; left: 24px; right: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#F2A53A" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+    <div style="font-size: 17px; font-weight: 600">未检测到推流</div>
+    <div style="font-size: 13px; color: #bdbdbd; line-height: 1.6">请在推流设备上点击【开始推流】<br/>14:18 后仍未推流，将自动关闭直播</div>
+    <div style="font-size: 13px; color: #bdbdbd">如何设置推流直播？<a href="#Live-Tutorial">查看教程</a></div>
+    <a href="#Live-Pushing" style="margin-top: 8px; font-size: 12px; color: #6f7590">（演示：模拟推流成功）</a>
+  </div>
+  <div style="position: absolute; left: 12px; bottom: 76px; width: 250px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.12)">点群发提醒订阅粉丝开播 <span style="color: #F2A53A">群发</span></div>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #9a9a9a">说点什么…</div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></div>
+    <div style="width: 48px; height: 48px; border-radius: 24px; background: #F26B3A; display: flex; align-items: center; justify-content: center; font-size: 10px; text-align: center; line-height: 1.2">推送<br/>商品</div>
+  </div>
+</div></div></div></section><section class="screen" id="v-Live-Pushing" data-w="390" data-h="844" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>7 直播中-推流中</b><span><a href=#Live-NoStream>上一屏</a><a href=#Live-Break>下一屏</a></span></div><div class="stage"><div class="device" style="width:390px;height:844px"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1c1f2e; color: #fff">
+  <div style="position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="display: flex; flex-direction: column; font-size: 11px; line-height: 1.4"><span>32 在线　78 观看</span><span style="color: #bdbdbd">¥1,680.0 实收金额</span></div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #bdbdbd"><span style="width: 6px; height: 6px; border-radius: 3px; background: #3ecf6e"></span>00:11:16</div>
+  </div>
+  <div style="position: absolute; top: 200px; left: 24px; right: 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+    <div style="display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 12px; background: rgba(62,207,110,0.15); color: #3ecf6e; font-size: 13px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #3ecf6e"></span>推流中</div>
+    <div style="font-size: 13px; color: #bdbdbd">如何设置推流直播？<a href="#Live-Tutorial">查看教程</a></div>
+    <div style="width: 160px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; font-size: 15px">查看直播画面</div>
+  </div>
+  <div style="position: absolute; left: 12px; bottom: 76px; width: 240px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5">
+    <div style="color: #F2D17A">顾客小林 正在去买</div>
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.12)">顾客阿杰：我下单了棕色 S 3件</div>
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.12)">顾客小王：拿一手</div>
+  </div>
+  <div style="position: absolute; right: 12px; bottom: 76px; width: 104px; border-radius: 10px; background: #fff; color: #1a1a1a; overflow: hidden; display: flex; flex-direction: column">
+    <div style="height: 100px; background: #d9d4cc; position: relative"><span style="position: absolute; left: 6px; top: 6px; font-size: 10px; padding: 2px 6px; border-radius: 8px; background: rgba(0,0,0,0.6); color: #fff">推送中</span></div>
+    <div style="padding: 6px; font-size: 11px; display: flex; flex-direction: column; gap: 2px"><span>示例商品 白衬衫</span><span style="color: #F26B3A">¥208</span></div>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #9a9a9a">说点什么…</div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></div>
+    <a href="#Live-Paused" style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></a>
+    <div style="width: 48px; height: 48px; border-radius: 24px; background: #F26B3A; display: flex; align-items: center; justify-content: center; font-size: 10px; text-align: center; line-height: 1.2">推送<br/>商品</div>
+  </div>
+</div></div></div></section><section class="screen" id="v-Live-Break" data-w="390" data-h="844" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>8 直播中-推流中断</b><span><a href=#Live-Pushing>上一屏</a><a href=#Live-Tutorial>下一屏</a></span></div><div class="stage"><div class="device" style="width:390px;height:844px"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1c1f2e; color: #fff">
+  <div style="position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="display: flex; flex-direction: column; font-size: 11px; line-height: 1.4"><span>32 在线　78 观看</span><span style="color: #bdbdbd">¥1,680.0 实收金额</span></div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #bdbdbd"><span style="width: 6px; height: 6px; border-radius: 3px; background: #e5484d"></span>00:24:05</div>
+  </div>
+  <div style="position: absolute; top: 190px; left: 24px; right: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+    <div style="display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 12px; background: rgba(229,72,77,0.15); color: #ff6b70; font-size: 13px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #e5484d"></span>推流已中断</div>
+    <div style="font-size: 30px; font-weight: 600; letter-spacing: 1px">03:12</div>
+    <div style="font-size: 13px; color: #bdbdbd; line-height: 1.6">观众端已显示暂停画面<br/>倒计时内恢复推流，直播会自动继续；超时将自动关闭直播</div>
+    <div style="font-size: 13px; color: #bdbdbd">请检查推流设备和网络　<a href="#Live-Tutorial">查看教程</a></div>
+  </div>
+  <div style="position: absolute; left: 12px; bottom: 76px; width: 240px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.12)">顾客小王：怎么卡住了</div>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #9a9a9a">说点什么…</div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></div>
+    <div style="width: 48px; height: 48px; border-radius: 24px; background: #F26B3A; display: flex; align-items: center; justify-content: center; font-size: 10px; text-align: center; line-height: 1.2">推送<br/>商品</div>
+  </div>
+</div></div></div></section><section class="screen" id="v-Live-Tutorial" data-w="390" data-h="844" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>9 推流直播教程弹窗（直播中）</b><span><a href=#Live-Break>上一屏</a><a href=#Live-Paused>下一屏</a></span></div><div class="stage"><div class="device" style="width:390px;height:844px"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1c1f2e; color: #fff">
+  <div style="position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; opacity: 0.5">
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="font-size: 11px">32 在线　78 观看</div>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 600px; background: #262626; border-radius: 16px 16px 0 0; display: flex; flex-direction: column">
+    <div style="height: 56px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 600">
+      <a href="#Live-Pushing" style="position: absolute; left: 12px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+      推流直播教程
+    </div>
+    <div style="padding: 4px 16px 28px; display: flex; flex-direction: column; gap: 10px">
+      <div style="height: 48px; border-radius: 10px; background: #333; display: flex; align-items: center; padding: 0 14px; gap: 6px">
+        <span style="font-size: 14px; color: #bdbdbd; flex-shrink: 0">服务器：</span>
+        <span style="flex: 1; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">rtmp://push.example.com/wegoLive/</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bdbdbd" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+      </div>
+      <div style="height: 48px; border-radius: 10px; background: #333; display: flex; align-items: center; padding: 0 14px; gap: 6px">
+        <span style="font-size: 14px; color: #bdbdbd; flex-shrink: 0">推流码：</span>
+        <span style="flex: 1; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">0000000-1111?txSecret=xxxxxxxx&amp;txTime=XXXX</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bdbdbd" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+      </div>
+      <div style="font-size: 12px; color: #9a9a9a; line-height: 1.6; display: flex; flex-direction: column; gap: 2px">
+        <span>1. 复制服务器、推流码，粘贴到推流软件（如 OBS）或直播设备的对应位置</span>
+        <span>2. 在推流软件里点击【开始推流】</span>
+      </div>
+      <div style="height: 150px; border-radius: 10px; background: #1c1c1c; border: 1px solid #3a3a3a; display: flex; align-items: center; justify-content: center; color: #8c8c8c; font-size: 13px">OBS 设置示意图（点击看大图）</div>
+      <div style="font-size: 12px; color: #9a9a9a; line-height: 1.6">推荐参数：竖屏 1080×1920，25 帧，码率 2000–2500 kbps，视频 H.264，音频 AAC</div>
+      <div style="font-size: 12px; color: #F2A53A">推流码等同于开播权限，请勿发给他人</div>
+      <div style="font-size: 12px; color: #6f7590; text-align: center; margin-top: 4px">直播中打开：不显示「推流直播」按钮</div>
+    </div>
+  </div>
+</div></div></div></section><section class="screen" id="v-Live-Paused" data-w="390" data-h="844" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>10 暂停直播</b><span><a href=#Live-Tutorial>上一屏</a><a href=#Live-Waiting>下一屏</a></span></div><div class="stage"><div class="device" style="width:390px;height:844px"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1c1f2e; color: #fff">
+  <div style="position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="display: flex; flex-direction: column; font-size: 11px; line-height: 1.4"><span>32 在线　78 观看</span><span style="color: #bdbdbd">¥1,680.0 实收金额</span></div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #bdbdbd"><span style="width: 6px; height: 6px; border-radius: 3px; background: #9a9a9a"></span>00:31:40</div>
+  </div>
+  <div style="position: absolute; top: 200px; left: 24px; right: 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+    <div style="font-size: 15px">您已暂停直播，观众无法看到画面</div>
+    <div style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 40px; font-weight: 600">05:00</span><span style="font-size: 11px; color: #bdbdbd; line-height: 1.3">后将自动<br/>关闭直播</span></div>
+    <a href="#Live-Waiting" style="width: 180px; height: 48px; border-radius: 24px; background: rgba(255,255,255,0.16); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px">继续直播</a>
+    <div style="font-size: 12px; color: #6f7590; line-height: 1.6">暂停时服务端会中断推流，暂停期间的画面不进回放</div>
+  </div>
+  <div style="position: absolute; left: 12px; bottom: 76px; width: 240px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.12)">顾客阿杰：我下单了棕色 S 3件</div>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #9a9a9a">说点什么…</div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></div>
+    <div style="width: 48px; height: 48px; border-radius: 24px; background: #F26B3A; display: flex; align-items: center; justify-content: center; font-size: 10px; text-align: center; line-height: 1.2">推送<br/>商品</div>
+  </div>
+</div></div></div></section><section class="screen" id="v-Live-Waiting" data-w="390" data-h="844" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>11 继续直播-等待推流</b><span><a href=#Live-Paused>上一屏</a><a href=#Live-NoFlow>下一屏</a></span></div><div class="stage"><div class="device" style="width:390px;height:844px"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1c1f2e; color: #fff">
+  <div style="position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="display: flex; flex-direction: column; font-size: 11px; line-height: 1.4"><span>32 在线　78 观看</span><span style="color: #bdbdbd">¥1,680.0 实收金额</span></div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #bdbdbd"><span style="width: 6px; height: 6px; border-radius: 3px; background: #F2A53A"></span>00:33:02</div>
+  </div>
+  <div style="position: absolute; top: 200px; left: 24px; right: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#F2A53A" stroke-width="2"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+    <div style="font-size: 17px; font-weight: 600">等待推流…</div>
+    <div style="font-size: 13px; color: #bdbdbd; line-height: 1.6">已恢复推流权限。推流设备会自动重连；<br/>如果没有自动重连，请在推流软件里点击【开始推流】</div>
+    <div style="font-size: 13px; color: #bdbdbd">03:40 后仍未推流，将自动关闭直播</div>
+    <a href="#Live-Pushing" style="font-size: 12px; color: #6f7590">（演示：模拟推流恢复）</a>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #9a9a9a">说点什么…</div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></div>
+    <div style="width: 48px; height: 48px; border-radius: 24px; background: #F26B3A; display: flex; align-items: center; justify-content: center; font-size: 10px; text-align: center; line-height: 1.2">推送<br/>商品</div>
+  </div>
+</div></div></div></section><section class="screen" id="v-Live-NoFlow" data-w="390" data-h="844" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>12 流量不足</b><span><a href=#Live-Waiting>上一屏</a><a href=#Viewer-A>下一屏</a></span></div><div class="stage"><div class="device" style="width:390px;height:844px"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1c1f2e; color: #fff">
+  <div style="position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; opacity: 0.5">
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="font-size: 11px">32 在线　78 观看</div>
+  </div>
+  <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center">
+    <div style="width: 300px; border-radius: 14px; background: #fff; color: #1a1a1a; display: flex; flex-direction: column; overflow: hidden">
+      <div style="padding: 24px 20px 18px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center">
+        <div style="font-size: 17px; font-weight: 600">直播流量已用完</div>
+        <div style="font-size: 14px; color: #666; line-height: 1.6">推流已中断，观众暂时看不到画面。购买流量包后，直播将结束，请重新开播</div>
+      </div>
+      <div style="display: flex; border-top: 1px solid #eee; height: 50px">
+        <div style="flex: 1; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #666; border-right: 1px solid #eee">知道了</div>
+        <div style="flex: 1; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #F26B3A; font-weight: 600">购买流量</div>
+      </div>
+    </div>
+  </div>
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 24px; font-size: 12px; color: #9a9a9a; text-align: center; line-height: 1.6">流量不足后是直接关播，还是充值后可继续推流（D12）待定；此稿按推荐“直接关播 + 禁推”写文案</div>
+</div></div></div></section><section class="screen" id="v-Viewer-A" data-w="390" data-h="844" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>13 观众端横屏-方案a（推荐）</b><span><a href=#Live-NoFlow>上一屏</a><a href=#Viewer-A-Full>下一屏</a></span></div><div class="stage"><div class="device" style="width:390px;height:844px"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #141414; color: #fff">
+  <div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="display: flex; flex-direction: column; font-size: 11px; line-height: 1.4"><span>示例店铺</span><span style="color: #bdbdbd">78 观看</span></div>
+    <div style="margin-left: 6px; padding: 4px 10px; border-radius: 12px; background: #F26B3A; font-size: 12px">关注</div>
+    <div style="margin-left: auto; width: 80px; height: 30px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.3)"></div>
+  </div>
+  <div style="position: absolute; top: 96px; left: 0; width: 390px; height: 219px; background: #3d4a3f; display: flex; align-items: center; justify-content: center; color: #c9d4ca; font-size: 14px">横屏推流画面（16:9 完整显示）
+    <a href="#Viewer-A-Full" style="position: absolute; right: 10px; bottom: 10px; height: 30px; padding: 0 12px; border-radius: 15px; background: rgba(0,0,0,0.5); color: #fff; font-size: 12px; display: flex; align-items: center; gap: 4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>全屏</a>
+  </div>
+  <div style="position: absolute; top: 335px; left: 12px; right: 12px; display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 10px; background: #222">
+    <div style="width: 60px; height: 60px; border-radius: 6px; background: #d9d4cc; flex-shrink: 0"></div>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 13px"><span>示例商品 白衬衫</span><span style="color: #F26B3A">¥208</span></div>
+    <div style="padding: 8px 14px; border-radius: 16px; background: #F26B3A; font-size: 13px">拿一手</div>
+  </div>
+  <div style="position: absolute; top: 425px; left: 12px; right: 12px; bottom: 76px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; font-size: 13px; line-height: 1.5">
+    <div style="color: #F2D17A">顾客小林 正在去买</div>
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.1)">顾客阿杰：我下单了棕色 S 3件</div>
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.1)">顾客小王：拿一手</div>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.1); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #9a9a9a">说点什么…</div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></div>
+  </div>
+</div></div></div></section><section class="screen" id="v-Viewer-A-Full" data-w="844" data-h="390" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>14 方案a-全屏横屏</b><span><a href=#Viewer-A>上一屏</a><a href=#Viewer-B>下一屏</a></span></div><div class="stage"><div class="device" style="width:844px;height:390px"><div style="width: 844px; height: 390px; position: relative; overflow: hidden; background: #3d4a3f; color: #fff">
+  <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #c9d4ca; font-size: 16px">横屏推流画面（全屏铺满）</div>
+  <div style="position: absolute; top: 16px; left: 24px; right: 24px; display: flex; align-items: center; gap: 10px">
+    <a href="#Viewer-A" style="width: 36px; height: 36px; border-radius: 18px; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div style="font-size: 13px; text-shadow: 0 1px 2px rgba(0,0,0,0.5)">示例店铺 · 78 观看</div>
+  </div>
+  <div style="position: absolute; left: 24px; bottom: 20px; width: 300px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+    <div style="align-self: flex-start; padding: 5px 10px; border-radius: 12px; background: rgba(0,0,0,0.35)">顾客阿杰：我下单了棕色 S 3件</div>
+    <div style="align-self: flex-start; padding: 5px 10px; border-radius: 12px; background: rgba(0,0,0,0.35)">顾客小王：拿一手</div>
+  </div>
+  <div style="position: absolute; right: 24px; bottom: 20px; display: flex; gap: 10px">
+    <div style="width: 44px; height: 44px; border-radius: 22px; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></div>
+    <a href="#Viewer-A" style="height: 44px; padding: 0 16px; border-radius: 22px; background: rgba(0,0,0,0.4); color: #fff; display: flex; align-items: center; font-size: 13px">退出全屏</a>
+  </div>
+</div></div></div></section><section class="screen" id="v-Viewer-B" data-w="390" data-h="844" hidden><div class="bar"><a href="#">← 全部 15 屏</a><b>15 观众端横屏-方案b</b><span><a href=#Viewer-A-Full>上一屏</a></span></div><div class="stage"><div class="device" style="width:390px;height:844px"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #000; color: #fff">
+  <div style="position: absolute; top: 312px; left: 0; width: 390px; height: 219px; background: #3d4a3f; display: flex; align-items: center; justify-content: center; color: #c9d4ca; font-size: 14px">横屏推流画面（居中完整显示，上下黑边）</div>
+  <div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>
+    <div style="width: 30px; height: 30px; border-radius: 15px; background: #3a7d5c"></div>
+    <div style="display: flex; flex-direction: column; font-size: 11px; line-height: 1.4"><span>示例店铺</span><span style="color: #bdbdbd">78 观看</span></div>
+    <div style="margin-left: auto; width: 80px; height: 30px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.3)"></div>
+  </div>
+  <div style="position: absolute; left: 12px; bottom: 76px; width: 240px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5">
+    <div style="color: #F2D17A">顾客小林 正在去买</div>
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.12)">顾客阿杰：我下单了棕色 S 3件</div>
+    <div style="align-self: flex-start; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.12)">顾客小王：拿一手</div>
+  </div>
+  <div style="position: absolute; right: 12px; bottom: 76px; width: 104px; border-radius: 10px; background: #fff; color: #1a1a1a; overflow: hidden; display: flex; flex-direction: column">
+    <div style="height: 100px; background: #d9d4cc"></div>
+    <div style="padding: 6px; font-size: 11px; display: flex; flex-direction: column; gap: 2px"><span>示例商品 白衬衫</span><span style="color: #F26B3A">¥208</span></div>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #9a9a9a">说点什么…</div>
+    <div style="width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></div>
+  </div>
+  <div style="position: absolute; top: 560px; left: 16px; right: 16px; font-size: 12px; color: #6f7590; text-align: center">改动最小：只改播放器显示方式；画面只占屏幕约四分之一，弹幕和商品卡片压在黑边上</div>
+</div></div></div></section>
+<script>
+function show(){
+  var id=location.hash.slice(1), cur=document.getElementById('v-'+id);
+  document.querySelectorAll('.screen').forEach(function(s){s.hidden=s!==cur});
+  document.getElementById('overview').hidden=!!cur;
+  if(cur){fit(cur);window.scrollTo(0,0)}
+}
+function fit(sec){
+  var d=sec.querySelector('.device'), w=+sec.dataset.w, h=+sec.dataset.h;
+  var bar=sec.querySelector('.bar').offsetHeight;
+  var s=Math.min(1,(window.innerWidth-16)/w,(window.innerHeight-bar-32)/h);
+  d.style.transform='scale('+s+')';
+  d.parentNode.style.height=(h*s+32)+'px';
+}
+function toast(el){
+  var t=el.closest('.device').querySelector('.toast');
+  t.classList.add('on'); clearTimeout(t._t);
+  t._t=setTimeout(function(){t.classList.remove('on')},1200);
+}
+window.addEventListener('hashchange',show);
+window.addEventListener('resize',function(){var c=document.querySelector('.screen:not([hidden])');if(c)fit(c)});
+show();
+</script>
+</body>
+</html>
