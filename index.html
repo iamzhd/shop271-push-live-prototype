@@ -30,7 +30,7 @@ h2{font-size:16px;color:var(--fg);margin:32px 0 6px;padding-top:12px;border-top:
 <h1>shop271 推流直播 · 新版效果图 <span class="badge">2026-12-21 · 1b 需求评审版</span></h1>
 <p class="note">已按 2026-12-18 负责人确认的变更卡 C1–C9、设计师 Figma《10 直播优化》“推流直播”分区（node 6800-70199）及微购设计体系（wego-design 0.5.0）重出；图内全部为示例假数据，点击任意图片可看高清原图。</p>
 <p class="note">本次核心调整：<b>① 入口</b>改为「开始直播」下方蓝色文字链「推流直播」（C1）；<b>② 教程合一</b>为一个半屏「推流直播教程」，一张 OBS 示意图 + 精简文案，不做多步交互（C2）；<b>③ 直播中</b>时长改到右上角人数下方小字，中间每状态最多一个按钮，未检测到推流不显示倒计时（C3/C4）；<b>④ 观众端全链路横屏适配（档位 2，已红米真机验证）</b>：横屏流在直播间、回放页与共享/专享首页小窗均自动 <code>contain</code> 完整居中不裁切，直播间与回放页支持原生 90° 横屏全屏与左上角常驻「← 退出全屏」（<code>wego_live_plugins</code> v1.0.1）。</p>
-<p class="note">说明：开播前 H5 两屏来自 <code>popup_liveSetting</code> 原型分支 <code>shop271-design</code>（e704b70）真实代码渲染；原生直播中与观众端对照 Figma 与双端现网源码重绘（补齐倒计时左右细横线与垂直居中、暂停态回归极简三段式、隐藏依赖本地摄像头的浮动截屏发商品按钮、新增观众端横屏居中 V2 与原生全屏 V3）；OBS 示意图已按微购规范重绘为 3 格准终稿（含压暗聚焦与 1→2→3→4 顺序指引），供设计复核。早期流程原型：<a href="prototype.html">prototype.html</a>（仅留档）。</p>
+<p class="note">说明：开播前 H5 两屏来自 <code>popup_liveSetting</code> 原型分支 <code>shop271-design</code>（e29f18d，严格对齐 Figma 32px 间距与微购设计体系 0.5.0 热区/提醒色/字号阶梯）真实代码渲染；原生直播中与观众端逐像素对齐 Figma 与双端现网源码（N1/N4 按钮统一 180×48 水平齐平、倒计时与商品价引入官方数字字体 WegoKeyboard N9、保留右侧「相机+闪电」快捷发布图标并改为点击临时拉流截 1 帧、全页字号收口 22/18/16/14/12/10、新增观众端横屏居中 V2 与原生全屏 V3）；OBS 示意图已按微购规范重绘为 3 格准终稿，供设计复核。早期流程原型：<a href="prototype.html">prototype.html</a>（仅留档）。</p>
 
 <h2>1. 开播前 · 主播端 H5 半屏（真实代码渲染，375×812）</h2>
 <p class="subnote">对应 Figma 导航栏（圆底向下箭头、高 64）、底部渐变、主按钮 180×48 与「推流直播教程」合一半屏；点击服务器/推流码整行复制，点击示意图看大图。</p>
@@ -128,7 +128,7 @@ h2{font-size:16px;color:var(--fg);margin:32px 0 6px;padding-top:12px;border-top:
   <a class="card" href="img/v2/N4-直播中-暂停.png" target="_blank">
     <img src="img/v2/N4-直播中-暂停.png" loading="lazy" alt="N4 暂停">
     <span class="t">N4 · 暂停直播</span>
-    <span class="d">状态切换透明度动画 0.3s；严格回归 Figma 极简三段式（细横线居中倒计时 + 「继续直播」160×48 圆角 8px）</span>
+    <span class="d">状态切换透明度动画 0.3s；严格对齐 Figma 极简三段式（WegoKeyboard N9 细横线居中倒计时 + 「继续直播」180×48 与 N1 水平齐平）</span>
   </a>
   <a class="card" href="img/v2/N5-直播中-继续后等待画面.png" target="_blank">
     <img src="img/v2/N5-直播中-继续后等待画面.png" loading="lazy" alt="N5 继续后等待画面">
