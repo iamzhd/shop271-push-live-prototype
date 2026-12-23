@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>shop271 推流直播 · 新版效果图（2026-12-22）</title>
+<title>shop271 推流直播 · 新版效果图（2026-12-23）</title>
 <style>
 :root{--bg:#f4f3f1;--fg:#1f1f1f;--mut:#6b6b6b;--card:#fff;--line:#e3e0db;--tag:#eef3fb;--tagfg:#2f63c8}
 @media (prefers-color-scheme:dark){:root{--bg:#151517;--fg:#ececec;--mut:#9a9a9a;--card:#1f1f22;--line:#2c2c30;--tag:#222c3c;--tagfg:#7cb0ff}}
@@ -27,10 +27,10 @@ h2{font-size:16px;color:var(--fg);margin:32px 0 6px;padding-top:12px;border-top:
 </head>
 <body>
 <main>
-<h1>shop271 推流直播 · 新版效果图 <span class="badge">2026-12-22 · 1b 需求评审版</span></h1>
-<p class="note">已按 2026-12-22 产品评审意见、设计师 Figma《10 直播优化》“推流直播”分区（node 6800-70199）及微购设计体系（wego-design 0.5.0）全面精简重出（21 张高清净图 + 7 张 PRD 标注拼图）；图内全部为示例假数据，点击任意图片可看高清原图。</p>
-<p class="note">本次核心调整：<b>① 入口与失败直弹 Toast</b>：入口为「开始直播」下方蓝色文字链「推流直播」，签发请求中轻加载，获取失败不弹空半屏、直接居中 Toast「获取推流信息失败，请重试」；<b>② 极简教程半屏 + 蓝色 3 步 OBS 图</b>：砍掉冗余说明与换码黄字提醒，正文精简为 2 句短步骤 + 1 句底注，OBS 示意图去警告红改用微购信息蓝（<code>--blue_100 #208BF1</code>）与「步骤 1/2/3」胶囊并合并原 3/4 步，直播中打开半屏底部新增「我知道了」按钮；<b>③ 直播中收敛为 2 套界面 + 更多面板零冗余</b>：合并未推流/断流/恢复等待为同一套控制台提示（无断流大倒计时页），仅主播主动暂停盖现网 5 分钟暂停层；更多功能隐藏相机 4 项且不加「推流教程」，将「更多设置」收进第一排第 5 格合并为紧凑单排 5 项；<b>④ 观众端等待/暂停合一 + 横屏适配「档位 2」</b>：观众端未推流/断流/暂停统一复用现网「主播马上回来」暂停页；横屏流在<b>档位 1</b>（直播间、巡查页、回放页与共享/专享首页小窗自动 <code>contain</code> 居中不裁切）基础上一步到位落地<b>档位 2</b>（直播间与回放页新增右下角「全屏」进入原生 90° 横屏全屏 + <code>wego_live_plugins</code> v1.0.1 左上角常驻「← 退出全屏」，老插件与 PC 端自动回退档位 1 保底）。</p>
-<p class="note">说明：开播前与直播中教程 H5 半屏来自 <code>popup_liveSetting</code> 原型分支 <code>shop271-design</code>（2bcf09de4，复用微购组件库 <code>wgoo.Button</code> / <code>wgoo.Dialog</code> / <code>wgoo.Overlay</code> / <code>wgoo.$loading</code> / <code>wgoo.$toast</code>，严格对齐 Figma 180×48 圆角 8px、32px 间距与微购设计体系 0.5.0 <code>--orange_100</code> / 40px 热区 / 字号阶梯）真实代码渲染；原生直播中与观众端逐像素对齐 Figma 与双端现网原装资源（直嵌原装「推送商品」切图与双端原装矢量图标、纯黑底部安全区底栏、5 列更多功能网格、N1/N4 按钮统一 180×48 圆角 8px 水平齐平、倒计时与商品价引入官方数字字体 WegoKeyboard N9、保留右侧「相机+闪电」快捷发布图标并改为点击临时拉流截 1 帧）。早期流程原型：<a href="prototype.html">prototype.html</a>（仅留档）。</p>
+<h1>shop271 推流直播 · 新版效果图 <span class="badge">2026-12-23 · 1b 需求评审精修版</span></h1>
+<p class="note">已按产品评审意见、设计师 Figma《10 直播优化》“推流直播”分区（node 6800-70199）及微购设计体系（wego-design 0.5.0）全面精简重出（20 张高清净图 + 7 张 PRD 标注拼图）；图内全部为示例假数据，点击任意图片可看高清原图。</p>
+<p class="note">本次核心调整：<b>① 入口与失败直弹轻提示</b>：入口为「开始直播」下方蓝色文字链「推流直播」，签发请求中轻加载，获取失败不弹空半屏、直接居中提示「获取推流信息失败，请重试」；<b>② 极简教程半屏 + 蓝色 3 步 OBS 图</b>：砍掉冗余说明与常驻换码黄字，正文精简为 2 句短步骤（开播前引导点「推流直播」开播、直播中打开自适应为“直播间将自动展示画面”）+ 1 句底注，OBS 示意图改用微购信息蓝（#208BF1）与「步骤 1/2/3」胶囊、步骤 3 点明手动输入竖屏 1080x1920 并合并保存与开播，直播中打开半屏底部新增「我知道了」按钮；<b>③ 直播中 100% 回归 Figma 原稿 + 更多面板单排 5 项</b>：直播中仅保留推流控制台主界面（「正在使用推流直播」+「如未设置推流直播？查看教程」+「查看直播画面」）与主播主动暂停层（沿用现网 5 分钟倒计时）2 套界面；更多功能隐藏相机 4 项且不加「推流教程」，将「更多设置」收进第一排第 5 格合并为紧凑单排 5 项；<b>④ 观众端等待/暂停合一 + 横屏适配「档位 2」</b>：观众端未推流/断流/暂停统一复用现网「主播马上回来」暂停页；横屏流全链路自动居中完整显示不裁切，直播间与回放页新增右下角「全屏」进入原生 90° 横屏全屏及左上角常驻「← 退出全屏」。</p>
+<p class="note">说明：开播前与直播中教程 H5 半屏来自 <code>popup_liveSetting</code> 原型分支 <code>shop271-design</code>（a7e7650ca，复用微购组件库标准弹窗、主按钮、大图预览与轻提示组件，严格对齐 Figma 180×48 圆角 8px、32px 间距与微购设计体系 0.5.0 色值/热区/字号阶梯）真实代码渲染；原生直播中与观众端逐像素对齐 Figma 与双端现网原装资源（直嵌原装「推送商品」切图与双端原装矢量图标、纯黑底部安全区底栏、5 列更多功能网格、主界面与暂停层按钮统一 180×48 圆角 8px 水平齐平、倒计时与商品价引入官方数字字体 WegoKeyboard N9、保留右侧「相机+闪电」快捷发布图标并改为点击临时拉流截 1 帧）。</p>
 
 <h2>1. 开播前 · 主播端 H5 半屏（真实代码渲染，375×812）</h2>
 <p class="subnote">对应 Figma 导航栏（圆底向下箭头、高 64）、底部渐变、主按钮 180×48 与「推流直播教程」合一半屏；点击服务器/推流码整行复制，点击示意图看大图。</p>
@@ -38,7 +38,7 @@ h2{font-size:16px;color:var(--fg);margin:32px 0 6px;padding-top:12px;border-top:
   <a class="card" href="img/v2/H1-开播设置-推流入口.png" target="_blank">
     <img src="img/v2/H1-开播设置-推流入口.png" loading="lazy" alt="H1 开播设置推流入口">
     <span class="t">H1 · 开播设置（开关开）</span>
-    <span class="d">底部「开始直播」180×48 居中 + 下方蓝色文字链「推流直播」（C1）</span>
+    <span class="d">底部「开始直播」180×48 居中 + 下方蓝色文字链「推流直播」</span>
   </a>
   <a class="card" href="img/v2/H2-推流直播教程-正常态.png" target="_blank">
     <img src="img/v2/H2-推流直播教程-正常态.png" loading="lazy" alt="H2 推流直播教程正常态">
@@ -48,12 +48,12 @@ h2{font-size:16px;color:var(--fg);margin:32px 0 6px;padding-top:12px;border-top:
   <a class="card" href="img/v2/H2s-推流直播教程-下滚看示意图和提醒.png" target="_blank">
     <img src="img/v2/H2s-推流直播教程-下滚看示意图和提醒.png" loading="lazy" alt="H2s 下滚看示意图和提醒">
     <span class="t">H2s · 半屏下滚</span>
-    <span class="d">完整蓝色 3 步 OBS 示意图（合并 3/4 步点确定保存）+ 1 句浅灰底注</span>
+    <span class="d">完整蓝色 3 步 OBS 示意图（步骤 3 手动输入竖屏 1080x1920 + 点确定保存）+ 1 句浅灰底注</span>
   </a>
   <a class="card" href="img/v2/H2b-推流直播教程-复制成功.png" target="_blank">
     <img src="img/v2/H2b-推流直播教程-复制成功.png" loading="lazy" alt="H2b 复制成功">
     <span class="t">H2b · 点击复制</span>
-    <span class="d">点击整行复制原值，居中默认 Toast「复制成功」（设计体系 §8.4）</span>
+    <span class="d">点击整行复制原值，弹出居中带勾轻提示「复制成功」</span>
   </a>
   <a class="card" href="img/v2/H2d-推流直播教程-查看大图.png" target="_blank">
     <img src="img/v2/H2d-推流直播教程-查看大图.png" loading="lazy" alt="H2d 查看大图">
@@ -63,27 +63,27 @@ h2{font-size:16px;color:var(--fg);margin:32px 0 6px;padding-top:12px;border-top:
   <a class="card" href="img/v2/OBS-教程示意图-3格准终稿.png" target="_blank">
     <img src="img/v2/OBS-教程示意图-3格准终稿.png" loading="lazy" alt="OBS 教程示意图原图">
     <span class="t">蓝色 3 步 OBS 示意图</span>
-    <span class="d">改用微购信息蓝（#208BF1）+「步骤 1/2/3」胶囊，合并第 3/4 步点确定保存</span>
+    <span class="d">微购信息蓝（#208BF1）+「步骤 1/2/3」胶囊，步骤 3 点明手动输入竖屏 1080x1920 并点确定保存</span>
   </a>
 </div>
 
 <h2>2. 开播前 · 异常与边界态（真实代码渲染，375×812）</h2>
-<p class="subnote">签发失败不弹空半屏、直接在开播设置页 Toast 提醒；覆盖已有直播进行中、黑名单无权限、老版本升级提示、开关关隐藏入口。</p>
+<p class="subnote">签发失败不弹空半屏、直接在开播设置页轻提示；覆盖已有直播进行中、黑名单无权限、老版本升级提示、开关关隐藏入口。</p>
 <div class="row">
   <a class="card" href="img/v2/H3b-开播设置-获取失败提示.png" target="_blank">
     <img src="img/v2/H3b-开播设置-获取失败提示.png" loading="lazy" alt="H3b 获取失败提示">
-    <span class="t">H3b · 获取失败直接 Toast</span>
-    <span class="d">不弹空半屏、不做骨架和失败卡片，直接居中 Toast「获取推流信息失败，请重试」</span>
+    <span class="t">H3b · 获取失败直接提示</span>
+    <span class="d">不弹空半屏、不做骨架和失败卡片，直接居中提示「获取推流信息失败，请重试」</span>
   </a>
   <a class="card" href="img/v2/H3c-开播设置-已有直播进行中.png" target="_blank">
     <img src="img/v2/H3c-开播设置-已有直播进行中.png" loading="lazy" alt="H3c 已有直播进行中">
     <span class="t">H3c · 已有直播进行中</span>
-    <span class="d">退回开播设置，沿用现网确认框，主按钮「回到直播间」</span>
+    <span class="d">留在开播设置，沿用现网确认框，主按钮「回到直播间」</span>
   </a>
   <a class="card" href="img/v2/H3d-开播设置-无权限黑名单.png" target="_blank">
     <img src="img/v2/H3d-开播设置-无权限黑名单.png" loading="lazy" alt="H3d 无权限黑名单">
     <span class="t">H3d · 无权限 / 黑名单</span>
-    <span class="d">退回开播设置，Toast 展示后端原文（和手机开播一致）</span>
+    <span class="d">留在开播设置，轻提示展示后端原文（和手机开播一致）</span>
   </a>
   <a class="card" href="img/v2/H5-开播设置-老版本升级提示.png" target="_blank">
     <img src="img/v2/H5-开播设置-老版本升级提示.png" loading="lazy" alt="H5 老版本提示升级">
@@ -97,23 +97,18 @@ h2{font-size:16px;color:var(--fg);margin:32px 0 6px;padding-top:12px;border-top:
   </a>
 </div>
 
-<h2>3. 直播中 · 主播端 App 控制台与半屏（照 Figma 重绘，375×812）</h2>
-<p class="subnote">收敛为 2 套界面：控制台主界面（有流显示「正在使用推流直播」，未推流/断流/恢复等待统一原地显示「暂未收到推流画面」）+ 主播主动暂停蒙层（沿用现网 5 分钟倒计时）；更多功能去掉相机 4 项与冗余「推流教程」，直播中教程半屏底部新增「我知道了」。</p>
+<h2>3. 直播中 · 主播端 App 控制台与半屏（100% 回归 Figma 原稿，375×812）</h2>
+<p class="subnote">100% 对齐 Figma 原稿仅保留 2 套界面：推流直播中主界面（「正在使用推流直播」+「如未设置推流直播？查看教程」+「查看直播画面」）+ 主播主动暂停蒙层（沿用现网 5 分钟倒计时）；更多功能去掉相机 4 项与冗余「推流教程」收为单排 5 项，直播中教程半屏步骤 2 文案自适应且底部带「我知道了」。</p>
 <div class="row">
   <a class="card" href="img/v2/N1-直播中-推流中.png" target="_blank">
-    <img src="img/v2/N1-直播中-推流中.png" loading="lazy" alt="N1 推流中">
-    <span class="t">N1 · 正在推流</span>
-    <span class="d">右上角绿点+时长，中间「查看教程」文字链 + 「查看直播画面」按钮</span>
-  </a>
-  <a class="card" href="img/v2/N2-直播中-暂未收到画面.png" target="_blank">
-    <img src="img/v2/N2-直播中-暂未收到画面.png" loading="lazy" alt="N2 暂未收到推流画面">
-    <span class="t">N2 · 暂未收到推流画面</span>
-    <span class="d">未推流 / 断流 / 继续后等待三态合一，无大号倒计时、无无效按钮，推上流自动恢复</span>
+    <img src="img/v2/N1-直播中-推流中.png" loading="lazy" alt="N1 推流直播中主界面">
+    <span class="t">N1 · 推流直播中主界面</span>
+    <span class="d">右上角绿点+时长，中间「如未设置推流直播？查看教程」+「查看直播画面」按钮</span>
   </a>
   <a class="card" href="img/v2/N4-直播中-暂停.png" target="_blank">
     <img src="img/v2/N4-直播中-暂停.png" loading="lazy" alt="N4 暂停">
     <span class="t">N4 · 主播主动暂停</span>
-    <span class="d">100% 沿用现网暂停层（WegoKeyboard N9 细横线居中 5 分钟倒计时 +「继续直播」180×48 与 N1 齐平）</span>
+    <span class="d">100% 沿用现网暂停层（细横线居中 5 分钟倒计时 +「继续直播」180×48 与主界面按钮齐平）</span>
   </a>
   <a class="card" href="img/v2/N6-直播中-更多功能.png" target="_blank">
     <img src="img/v2/N6-直播中-更多功能.png" loading="lazy" alt="N6 更多功能">
@@ -123,12 +118,12 @@ h2{font-size:16px;color:var(--fg);margin:32px 0 6px;padding-top:12px;border-top:
   <a class="card" href="img/v2/H4-直播中-推流教程半屏.png" target="_blank">
     <img src="img/v2/H4-直播中-推流教程半屏.png" loading="lazy" alt="H4 直播中推流教程半屏">
     <span class="t">H4 · 直播中打开推流教程</span>
-    <span class="d">点中间「查看教程」拉起同一 H5 半屏（?pushSheet=living），底部带「我知道了」按钮</span>
+    <span class="d">点中间「查看教程」拉起同一半屏，步骤 2 自适应为自动展示画面，底部带「我知道了」按钮</span>
   </a>
 </div>
 
 <h2>4. 观众端小程序（含横屏档位 2）&amp; 宽屏适配（414×896）</h2>
-<p class="subnote">未推流 / 推流中断 / 主播暂停三态统一复用现网「主播马上回来」暂停页；横屏推流自动 <code>contain</code> 完整居中不裁切（商品/弹幕/下单不动），右下角露出「全屏」按钮进入原生 90° 横屏全屏，左上角常驻「← 退出全屏」（<code>wego_live_plugins</code> v1.0.1）。</p>
+<p class="subnote">未推流 / 推流中断 / 主播暂停三态统一复用现网「主播马上回来」暂停页；横屏推流自动居中完整显示不裁切（商品/弹幕/下单不动），右下角露出「全屏」按钮进入原生 90° 横屏全屏，左上角常驻「← 退出全屏」。</p>
 <div class="row">
   <a class="card" href="img/v2/V1-观众端-等待与暂停态.png" target="_blank">
     <img src="img/v2/V1-观众端-等待与暂停态.png" loading="lazy" alt="V1 观众端等待与暂停态">
@@ -138,12 +133,12 @@ h2{font-size:16px;color:var(--fg);margin:32px 0 6px;padding-top:12px;border-top:
   <a class="card" href="img/v2/V2-观众端-横屏居中与全屏.png" target="_blank">
     <img src="img/v2/V2-观众端-横屏居中与全屏.png" loading="lazy" alt="V2 观众端横屏居中与全屏">
     <span class="t">V2 · 观众端横屏居中 + 全屏按钮</span>
-    <span class="d">自动识别宽 &gt; 高切 <code>contain</code> 完整显示不裁切，商品/弹幕/下单不动，右下角露出「全屏」</span>
+    <span class="d">自动识别横屏完整居中显示不裁切，商品/弹幕/下单不动，右下角露出「全屏」</span>
   </a>
   <a class="card" style="width:474px" href="img/v2/V3-观众端-横屏全屏播放.png" target="_blank">
     <img src="img/v2/V3-观众端-横屏全屏播放.png" loading="lazy" alt="V3 观众端横屏全屏播放">
     <span class="t">V3 · 观众端原生 90° 横屏全屏</span>
-    <span class="d">播放器独立 90° 全屏看清商品细节，左上角常驻「← 退出全屏」（<code>wego_live_plugins</code> v1.0.1，点击退回竖屏下单）</span>
+    <span class="d">播放器独立 90° 全屏看清商品细节，左上角常驻「← 退出全屏」（点击退回竖屏下单）</span>
   </a>
   <a class="card" href="img/v2/H7-宽屏414-开播设置.png" target="_blank">
     <img src="img/v2/H7-宽屏414-开播设置.png" loading="lazy" alt="H7 宽屏414开播设置">
